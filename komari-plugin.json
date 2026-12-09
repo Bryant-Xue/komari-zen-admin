@@ -9,7 +9,7 @@
     "en": "Brings the Komari-Zen-Verge warm minimalist aesthetic to the Komari admin panel, with an all-in-one node studio for fast onboarding, template cloning, and batch editing."
   },
   "author": "Bryant-Xue",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "url": "https://github.com/Bryant-Xue/komari-zen-admin",
   "komari": ">=1.4.0",
   "entry": "script.js",

@@ -395,7 +395,7 @@
           <div class="grid-2">
             <div class="field">
               <label>计费周期（天）</label>
-              <input type="number" id="fCycle" value="365" />
+              <input type="number" id="fCycle" value="30" />
               <div class="quick-row">
                 <span class="chip" data-cycle="30">30 月</span>
                 <span class="chip" data-cycle="90">90 季</span>
@@ -437,7 +437,7 @@
             <div class="field">
               <label>计算方式</label>
               <select id="fTrafficType">
-                <option value="sum">总和（上行 + 下行）</option>
+                <option value="sum">双向（上行 + 下行总和）</option>
                 <option value="max">双向取大（Max）</option>
                 <option value="min">双向取小（Min）</option>
                 <option value="up">仅上行（Up）</option>
@@ -761,7 +761,7 @@
 
       $("fPrice").value = node ? (node.price ?? 0) : 0;
       $("fCurrency").value = node ? (node.currency || "$") : "$";
-      $("fCycle").value = node ? (node.billing_cycle || 365) : 365;
+      $("fCycle").value = node ? (node.billing_cycle || 30) : 30;
       $("fExpiredAt").value = node ? formatDate(node.expired_at) : "";
       $("fAutoRenewal").checked = node ? !!node.auto_renewal : false;
 
