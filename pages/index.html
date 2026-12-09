@@ -8,37 +8,38 @@
     :root {
       --zen-bg: #dad8ca;
       --zen-surface: #e7e5da;
-      --zen-elevate: rgba(255, 255, 255, 0.34);
+      --zen-elevate: rgba(255, 255, 255, 0.28);
       --zen-fg: #383733;
       --zen-fg-strong: #252420;
       --zen-fg-muted: #54534d;
       --zen-fg-subtle: #7c7b72;
-      --zen-line: rgba(20, 20, 19, 0.11);
-      --zen-line-strong: rgba(20, 20, 19, 0.22);
+      --zen-fg-faint: #a5a49c;
+      --zen-line: rgba(20, 20, 19, 0.10);
+      --zen-line-strong: rgba(20, 20, 19, 0.20);
       --zen-accent: #d97706;
       --zen-accent-muted: #b45309;
-      --zen-accent-soft: rgba(217, 119, 6, 0.12);
+      --zen-accent-soft: rgba(217, 119, 6, 0.11);
       --zen-success: #16a34a;
       --zen-danger: #e11d48;
+      --zen-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      --radius: 10px;
-      --radius-sm: 6px;
     }
 
     html.dark {
       --zen-bg: #1c1b19;
       --zen-surface: #252321;
-      --zen-elevate: rgba(255, 255, 255, 0.04);
+      --zen-elevate: rgba(255, 255, 255, 0.035);
       --zen-fg: #cac9c2;
       --zen-fg-strong: #efefed;
       --zen-fg-muted: #a5a49c;
       --zen-fg-subtle: #7c7b72;
-      --zen-line: rgba(255, 255, 255, 0.09);
-      --zen-line-strong: rgba(255, 255, 255, 0.18);
+      --zen-fg-faint: #54534d;
+      --zen-line: rgba(255, 255, 255, 0.08);
+      --zen-line-strong: rgba(255, 255, 255, 0.17);
       --zen-accent: #fbbf24;
       --zen-accent-muted: #f59e0b;
-      --zen-accent-soft: rgba(251, 191, 36, 0.14);
+      --zen-accent-soft: rgba(251, 191, 36, 0.13);
       --zen-success: #4ade80;
       --zen-danger: #fb7185;
     }
@@ -55,228 +56,252 @@
     }
 
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-    .container { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px 24px 56px; }
 
-    /* Header */
-    .header {
+    /* Zen ConsoleHeader-style top bar */
+    .top-bar {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--zen-line);
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 {
+      margin: 0; font-size: 18px; font-weight: 600; color: var(--zen-fg-strong);
+      letter-spacing: -0.015em;
+    }
+    .brand span { font-size: 12.5px; color: var(--zen-fg-subtle); }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* Zen metric strip — flat hairline, no heavy boxes */
+    .metric-strip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 24px;
+      padding: 14px 0; border-bottom: 1px solid var(--zen-line);
+    }
+    .metric-item { display: flex; flex-direction: column; gap: 2px; cursor: default; }
+    .metric-item.clickable { cursor: pointer; }
+    .metric-item.clickable:hover .metric-val { color: var(--zen-accent); }
+    .metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--zen-fg-subtle); }
+    .metric-val { font-size: 18px; font-weight: 600; color: var(--zen-fg-strong); transition: color 160ms var(--zen-ease); }
+    .metric-val.warn { color: var(--zen-accent-muted); }
+    html.dark .metric-val.warn { color: var(--zen-accent); }
+
+    /* Controls & Zen text-segment tabs */
+    .controls {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--zen-line);
+      gap: 12px; padding: 14px 0 10px;
     }
-    .title-wrap h1 {
-      margin: 0; font-size: 20px; font-weight: 600; color: var(--zen-fg-strong);
-      letter-spacing: -0.01em;
+    .search-input {
+      width: min(320px, 100%); background: transparent; border: none;
+      border-bottom: 1px solid var(--zen-line-strong); padding: 5px 2px;
+      color: var(--zen-fg-strong); font-size: 13.5px; outline: none;
+      transition: border-color 160ms var(--zen-ease);
     }
-    .title-wrap p { margin: 2px 0 0; font-size: 12.5px; color: var(--zen-fg-subtle); }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-input::placeholder { color: var(--zen-fg-subtle); }
+    .search-input:focus { border-bottom-color: var(--zen-accent); }
+
+    .seg-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12.5px; }
+    .seg-label { color: var(--zen-fg-subtle); margin-right: 4px; font-size: 12px; }
+    .seg {
+      background: transparent; border: none; padding: 3px 8px; border-radius: 5px;
+      color: var(--zen-fg-subtle); cursor: pointer; font-family: inherit; font-size: 12.5px;
+      transition: all 160ms var(--zen-ease);
+    }
+    .seg:hover { color: var(--zen-fg-strong); background: var(--zen-elevate); }
+    .seg.active { color: var(--zen-fg-strong); background: var(--zen-surface); font-weight: 500; }
+    .seg.warn.active { color: var(--zen-accent-muted); background: var(--zen-accent-soft); }
+    html.dark .seg.warn.active { color: var(--zen-accent); }
+
+    /* Group hairline bar */
+    .group-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0 14px;
+      border-bottom: 1px solid var(--zen-line);
+    }
+    .g-pill {
+      padding: 2px 9px; border-radius: 999px; font-size: 12px;
+      color: var(--zen-fg-muted); background: transparent;
+      border: 1px solid transparent; cursor: pointer; transition: all 150ms var(--zen-ease);
+    }
+    .g-pill:hover { color: var(--zen-fg-strong); background: var(--zen-elevate); }
+    .g-pill.active {
+      color: var(--zen-fg-strong); background: var(--zen-surface);
+      border-color: var(--zen-line-strong); font-weight: 500;
+    }
 
     /* Buttons */
-    button {
-      font-family: inherit; font-size: 13px; cursor: pointer;
-      border: 1px solid var(--zen-line-strong); border-radius: var(--radius-sm);
-      background: var(--zen-surface); color: var(--zen-fg);
-      padding: 6px 12px; transition: all 0.14s ease; display: inline-flex;
-      align-items: center; gap: 6px;
+    button.btn {
+      font-family: inherit; font-size: 12.5px; cursor: pointer;
+      border: 1px solid var(--zen-line-strong); border-radius: 6px;
+      background: transparent; color: var(--zen-fg);
+      padding: 5px 11px; transition: all 160ms var(--zen-ease);
+      display: inline-flex; align-items: center; gap: 5px;
     }
-    button:hover { border-color: var(--zen-accent); color: var(--zen-fg-strong); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.primary {
-      background: var(--zen-accent); border-color: var(--zen-accent);
-      color: #fff; font-weight: 500;
+    button.btn:hover { background: var(--zen-surface); color: var(--zen-fg-strong); border-color: var(--zen-fg-subtle); }
+    button.btn.primary {
+      background: var(--zen-fg-strong); border-color: var(--zen-fg-strong);
+      color: var(--zen-bg); font-weight: 500;
     }
-    html.dark button.primary { color: #1c1b19; }
-    button.primary:hover { background: var(--zen-accent-muted); border-color: var(--zen-accent-muted); }
-    button.danger { color: var(--zen-danger); border-color: rgba(225, 29, 72, 0.3); }
-    button.danger:hover { background: rgba(225, 29, 72, 0.1); border-color: var(--zen-danger); }
-    button.ghost { background: transparent; border-color: transparent; padding: 4px 8px; }
-    button.ghost:hover { background: var(--zen-elevate); }
-    button.sm { padding: 3px 8px; font-size: 12px; }
-
-    /* Stats & Filters */
-    .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px; margin: 16px 0;
-    }
-    .stat-card {
-      background: var(--zen-surface); border: 1px solid var(--zen-line);
-      border-radius: var(--radius); padding: 12px 14px;
-    }
-    .stat-label { font-size: 12px; color: var(--zen-fg-subtle); }
-    .stat-val { font-size: 20px; font-weight: 600; color: var(--zen-fg-strong); margin-top: 2px; }
-
-    .toolbar {
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-      justify-content: space-between; margin-bottom: 12px;
-    }
-    .search-box {
-      flex: 1; min-width: 220px; max-width: 360px;
-      background: var(--zen-surface); border: 1px solid var(--zen-line-strong);
-      border-radius: var(--radius-sm); padding: 7px 11px; color: var(--zen-fg);
-      font-size: 13px; outline: none;
-    }
-    .search-box:focus { border-color: var(--zen-accent); }
-
-    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-    .pill {
-      padding: 3px 10px; border-radius: 999px; font-size: 12px;
-      border: 1px solid var(--zen-line); background: var(--zen-surface);
-      color: var(--zen-fg-muted); cursor: pointer; user-select: none;
-    }
-    .pill:hover { border-color: var(--zen-line-strong); color: var(--zen-fg-strong); }
-    .pill.active {
-      background: var(--zen-accent-soft); border-color: var(--zen-accent);
-      color: var(--zen-accent-muted); font-weight: 500;
-    }
-    html.dark .pill.active { color: var(--zen-accent); }
+    button.btn.primary:hover { opacity: 0.88; }
+    button.btn.danger { color: var(--zen-danger); border-color: rgba(225, 29, 72, 0.35); }
+    button.btn.danger:hover { background: rgba(225, 29, 72, 0.1); }
+    button.btn.sm { padding: 2px 8px; font-size: 12px; border-color: transparent; }
+    button.btn.sm:hover { border-color: var(--zen-line-strong); }
 
     /* Batch bar */
     .batch-bar {
       display: none; align-items: center; justify-content: space-between; flex-wrap: wrap;
-      gap: 10px; padding: 10px 14px; margin-bottom: 12px;
-      background: var(--zen-accent-soft); border: 1px solid var(--zen-accent);
-      border-radius: var(--radius);
+      gap: 10px; padding: 9px 14px; margin-top: 12px;
+      background: var(--zen-surface); border: 1px solid var(--zen-accent);
+      border-radius: 8px; font-size: 13px;
     }
     .batch-bar.show { display: flex; }
 
-    /* Table */
-    .table-wrap {
-      background: var(--zen-surface); border: 1px solid var(--zen-line);
-      border-radius: var(--radius); overflow-x: auto;
-    }
+    /* Hairline Zen Table */
+    .table-wrap { margin-top: 4px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--zen-line); vertical-align: middle; }
-    th { font-size: 12px; font-weight: 500; color: var(--zen-fg-subtle); white-space: nowrap; }
-    tr:last-child td { border-bottom: none; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--zen-line); vertical-align: middle; }
+    th {
+      font-size: 11.5px; font-weight: 500; color: var(--zen-fg-subtle);
+      text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
+    }
+    tbody tr { transition: background-color 140ms var(--zen-ease); }
     tbody tr:hover { background: var(--zen-elevate); }
 
-    .node-name { font-weight: 500; color: var(--zen-fg-strong); display: flex; align-items: center; gap: 6px; }
-    .node-sub { font-size: 11.5px; color: var(--zen-fg-subtle); margin-top: 2px; }
+    .node-title { font-weight: 500; color: var(--zen-fg-strong); display: flex; align-items: center; gap: 6px; }
+    .node-meta { font-size: 12px; color: var(--zen-fg-subtle); margin-top: 2px; }
+    .missing-hint {
+      display: inline-block; margin-top: 3px; font-size: 11.5px;
+      color: var(--zen-accent-muted);
+    }
+    html.dark .missing-hint { color: var(--zen-accent); }
     .tag {
-      display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11.5px;
-      background: var(--zen-bg); border: 1px solid var(--zen-line); color: var(--zen-fg-muted);
+      display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11.5px;
+      background: var(--zen-surface); border: 1px solid var(--zen-line); color: var(--zen-fg-muted);
       margin-right: 4px; margin-bottom: 2px;
     }
-    .tag.accent { border-color: var(--zen-accent); color: var(--zen-accent-muted); background: var(--zen-accent-soft); }
+    .tag.accent { border-color: rgba(217, 119, 6, 0.35); color: var(--zen-accent-muted); background: var(--zen-accent-soft); }
     html.dark .tag.accent { color: var(--zen-accent); }
-    .badge-hidden { font-size: 11px; color: var(--zen-fg-subtle); border: 1px dashed var(--zen-line-strong); padding: 0 5px; border-radius: 4px; }
+    .order-idx { font-size: 11.5px; color: var(--zen-fg-faint); width: 28px; display: inline-block; }
 
     /* Drawer */
     .overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35);
+      position: fixed; inset: 0; background: rgba(20, 20, 19, 0.38);
       display: none; justify-content: flex-end; z-index: 50;
     }
     .overlay.open { display: flex; }
     .drawer {
-      width: min(560px, 100vw); height: 100%; background: var(--zen-bg);
+      width: min(540px, 100vw); height: 100%; background: var(--zen-bg);
       border-left: 1px solid var(--zen-line-strong); display: flex; flex-direction: column;
+      animation: slideIn 220ms var(--zen-ease);
     }
+    @keyframes slideIn { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     .drawer-head {
-      padding: 16px 20px; background: var(--zen-surface); border-bottom: 1px solid var(--zen-line);
+      padding: 16px 20px; border-bottom: 1px solid var(--zen-line);
       display: flex; align-items: center; justify-content: space-between;
     }
-    .drawer-head h2 { margin: 0; font-size: 16px; color: var(--zen-fg-strong); }
-    .drawer-body { padding: 18px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 18px; }
+    .drawer-head h2 { margin: 0; font-size: 15.5px; font-weight: 600; color: var(--zen-fg-strong); }
+    .drawer-body { padding: 18px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 20px; }
     .drawer-foot {
-      padding: 12px 20px; background: var(--zen-surface); border-top: 1px solid var(--zen-line);
+      padding: 12px 20px; border-top: 1px solid var(--zen-line); background: var(--zen-surface);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
 
-    .section {
-      background: var(--zen-surface); border: 1px solid var(--zen-line);
-      border-radius: var(--radius); padding: 14px 16px;
+    .sec-title {
+      font-size: 11.5px; font-weight: 600; color: var(--zen-fg-subtle);
+      text-transform: uppercase; letter-spacing: 0.06em;
+      padding-bottom: 8px; margin: 0 0 12px; border-bottom: 1px solid var(--zen-line);
     }
-    .section-title {
-      font-size: 12.5px; font-weight: 600; color: var(--zen-fg-strong);
-      text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 12px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
     .field:last-child { margin-bottom: 0; }
     .field label { font-size: 12px; color: var(--zen-fg-muted); }
-    .field input[type="text"],
-    .field input[type="number"],
-    .field input[type="date"],
-    .field select,
-    .field textarea {
-      width: 100%; padding: 7px 10px; border-radius: var(--radius-sm);
-      border: 1px solid var(--zen-line-strong); background: var(--zen-bg);
+    .field input[type="text"], .field input[type="number"], .field input[type="date"], .field select {
+      width: 100%; padding: 7px 10px; border-radius: 6px;
+      border: 1px solid var(--zen-line-strong); background: var(--zen-surface);
       color: var(--zen-fg-strong); font-family: inherit; font-size: 13px; outline: none;
     }
-    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--zen-accent); }
-    .quick-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .field input:focus, .field select:focus { border-color: var(--zen-accent); }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
     .chip {
-      padding: 2px 8px; border-radius: 999px; font-size: 11.5px;
-      border: 1px solid var(--zen-line-strong); background: var(--zen-bg);
-      color: var(--zen-fg-muted); cursor: pointer;
+      padding: 2px 8px; border-radius: 4px; font-size: 11.5px;
+      border: 1px solid var(--zen-line); background: var(--zen-surface);
+      color: var(--zen-fg-muted); cursor: pointer; transition: all 140ms var(--zen-ease);
     }
-    .chip:hover, .chip.active { border-color: var(--zen-accent); color: var(--zen-accent-muted); background: var(--zen-accent-soft); }
-    html.dark .chip:hover, html.dark .chip.active { color: var(--zen-accent); }
+    .chip:hover { border-color: var(--zen-accent); color: var(--zen-fg-strong); }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; font-size: 13px; }
 
-    .switch-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 6px 0; font-size: 13px;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed; bottom: 20px; right: 20px; z-index: 100;
-      background: var(--zen-fg-strong); color: var(--zen-bg);
-      padding: 9px 14px; border-radius: var(--radius-sm); font-size: 13px;
-      opacity: 0; transform: translateY(8px); transition: all 0.2s ease; pointer-events: none;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    /* Modal for new token / batch */
+    /* Modal & Toast */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4);
+      position: fixed; inset: 0; background: rgba(20, 20, 19, 0.42);
       display: none; align-items: center; justify-content: center; z-index: 60;
     }
     .modal-bg.open { display: flex; }
     .modal {
       width: min(460px, 92vw); background: var(--zen-surface);
-      border: 1px solid var(--zen-line-strong); border-radius: var(--radius); padding: 18px 20px;
+      border: 1px solid var(--zen-line-strong); border-radius: 10px; padding: 18px 20px;
     }
-    .modal h3 { margin: 0 0 10px; font-size: 15px; color: var(--zen-fg-strong); }
+    .modal h3 { margin: 0 0 12px; font-size: 15px; color: var(--zen-fg-strong); }
     .code-box {
-      background: var(--zen-bg); border: 1px solid var(--zen-line); border-radius: var(--radius-sm);
-      padding: 8px 10px; font-family: var(--font-mono); font-size: 12px; word-break: break-all;
-      margin: 6px 0 10px;
+      background: var(--zen-bg); border: 1px solid var(--zen-line); border-radius: 6px;
+      padding: 8px 10px; font-family: var(--font-mono); font-size: 12px; word-break: break-all; margin: 4px 0 10px;
     }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 100;
+      background: var(--zen-fg-strong); color: var(--zen-bg);
+      padding: 8px 14px; border-radius: 6px; font-size: 13px;
+      opacity: 0; transform: translateY(8px); transition: all 180ms var(--zen-ease); pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <div class="title-wrap">
+    <div class="top-bar">
+      <div class="brand">
         <h1>Zen 节点工作台</h1>
-        <p>三合一快速录入（基础信息 · 账单 · 流量） · 模板克隆 · 批量管理</p>
+        <span>Komari-Zen-Verge · 三合一录入与批量管理</span>
       </div>
-      <div class="header-actions">
-        <button id="btnTheme" title="切换明暗">切换明暗</button>
-        <button id="btnRefresh">刷新</button>
-        <button id="btnNew" class="primary">+ 新建节点</button>
-      </div>
-    </div>
-
-    <div class="stats" id="stats"></div>
-
-    <div class="toolbar">
-      <input id="searchInput" class="search-box" type="text" placeholder="搜索名称、分组、标签、备注、IP..." />
-      <div class="header-actions">
-        <span class="pill active" data-filter="all">全部</span>
-        <span class="pill" data-filter="expiring">30天内到期</span>
-        <span class="pill" data-filter="free">免费节点</span>
-        <span class="pill" data-filter="hidden">已隐藏</span>
+      <div class="top-actions">
+        <button class="btn" id="btnTheme">明暗切换</button>
+        <button class="btn" id="btnRefresh">刷新</button>
+        <button class="btn primary" id="btnNew">+ 新建节点</button>
       </div>
     </div>
 
-    <div class="pills" id="groupPills"></div>
+    <div class="metric-strip" id="metricStrip"></div>
+
+    <div class="controls">
+      <input id="searchInput" class="search-input" type="text" placeholder="搜索名称、分组、标签、备注、IP..." />
+      <div class="seg-group">
+        <span class="seg-label">排序</span>
+        <button class="seg active" data-sort="server">列表顺序</button>
+        <button class="seg" data-sort="incomplete">待完善优先</button>
+        <button class="seg" data-sort="expiry">到期时间</button>
+        <button class="seg" data-sort="name">名称</button>
+      </div>
+    </div>
+
+    <div class="controls" style="padding-top:0">
+      <div class="seg-group" id="filterBar">
+        <span class="seg-label">筛选</span>
+        <button class="seg active" data-filter="all">全部</button>
+        <button class="seg warn" data-filter="incomplete" id="btnFilterIncomplete">待完善</button>
+        <button class="seg" data-filter="no-group">缺分组</button>
+        <button class="seg" data-filter="no-billing">缺账单</button>
+        <button class="seg" data-filter="no-expiry">缺到期</button>
+        <button class="seg" data-filter="no-traffic">缺流量</button>
+        <button class="seg" data-filter="no-tags">无标签</button>
+        <button class="seg" data-filter="expiring">30天内到期</button>
+        <button class="seg" data-filter="free">免费</button>
+        <button class="seg" data-filter="hidden">已隐藏</button>
+      </div>
+    </div>
+
+    <div class="group-bar" id="groupPills"></div>
 
     <div class="batch-bar" id="batchBar">
-      <div>已选中 <strong class="mono" id="selectedCount">0</strong> 个节点</div>
-      <div class="header-actions">
-        <button id="btnBatchEdit" class="primary sm">批量修改</button>
-        <button id="btnClearSel" class="sm">取消选择</button>
+      <div>已选中 <strong class="mono" id="selectedCount">0</strong> 台节点</div>
+      <div class="top-actions">
+        <button id="btnBatchEdit" class="btn primary">批量修改</button>
+        <button id="btnClearSel" class="btn">取消选择</button>
       </div>
     </div>
 
@@ -284,8 +309,9 @@
       <table>
         <thead>
           <tr>
-            <th style="width:32px"><input type="checkbox" id="checkAll" /></th>
-            <th>名称 / 备注</th>
+            <th style="width:28px"><input type="checkbox" id="checkAll" /></th>
+            <th style="width:36px">#</th>
+            <th>名称 / 备注 / 缺失项</th>
             <th>分组</th>
             <th>标签</th>
             <th>账单 / 到期</th>
@@ -294,7 +320,7 @@
           </tr>
         </thead>
         <tbody id="nodeBody">
-          <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--zen-fg-subtle)">正在加载节点列表...</td></tr>
+          <tr><td colspan="8" style="text-align:center;padding:36px;color:var(--zen-fg-subtle)">正在加载节点列表...</td></tr>
         </tbody>
       </table>
     </div>
@@ -305,33 +331,32 @@
     <div class="drawer">
       <div class="drawer-head">
         <h2 id="drawerTitle">编辑节点</h2>
-        <button class="ghost" id="btnCloseDrawer">✕</button>
+        <button class="btn sm" id="btnCloseDrawer">✕</button>
       </div>
       <div class="drawer-body">
-        <!-- 1. Basic -->
-        <div class="section">
-          <div class="section-title">1. 基础信息</div>
+        <div>
+          <div class="sec-title">1 · 基础信息</div>
           <div class="field">
-            <label>名称（推荐格式：商家 地区/标识，如 DMIT US）</label>
-            <input type="text" id="fName" placeholder="例如：DMIT HK" />
+            <label>名称（如 DMIT US / ACCK JP）</label>
+            <input type="text" id="fName" placeholder="商家 地区/标识" />
           </div>
           <div class="field">
             <label>分组</label>
-            <input type="text" id="fGroup" placeholder="选择下方胶囊或手动输入" />
+            <input type="text" id="fGroup" placeholder="点击下方预设或手动输入" />
             <div class="quick-row" id="groupChips"></div>
           </div>
           <div class="field">
-            <label>标签（多个用英文分号 ; 分隔）</label>
+            <label>标签（英文分号 ; 分隔）</label>
             <input type="text" id="fTags" placeholder="例如：Eyeball INTRO;BGP" />
             <div class="quick-row" id="tagChips"></div>
           </div>
           <div class="grid-2">
             <div class="field">
               <label>公开备注（前台可见）</label>
-              <input type="text" id="fPublicRemark" placeholder="简短说明，可留空" />
+              <input type="text" id="fPublicRemark" placeholder="可留空" />
             </div>
             <div class="field">
-              <label>权重（排序，越小越靠前）</label>
+              <label>排序权重（同服务器列表）</label>
               <input type="number" id="fWeight" value="0" />
             </div>
           </div>
@@ -345,9 +370,8 @@
           </div>
         </div>
 
-        <!-- 2. Billing -->
-        <div class="section">
-          <div class="section-title">2. 账单与续费</div>
+        <div>
+          <div class="sec-title">2 · 账单与续费</div>
           <div class="grid-2">
             <div class="field">
               <label>价格（0 隐藏，-1 免费）</label>
@@ -361,10 +385,10 @@
               <label>币种</label>
               <input type="text" id="fCurrency" value="$" />
               <div class="quick-row">
-                <span class="chip" data-currency="$">$ USD</span>
-                <span class="chip" data-currency="¥">¥ CNY</span>
-                <span class="chip" data-currency="€">€ EUR</span>
-                <span class="chip" data-currency="£">£ GBP</span>
+                <span class="chip" data-currency="$">$</span>
+                <span class="chip" data-currency="¥">¥</span>
+                <span class="chip" data-currency="€">€</span>
+                <span class="chip" data-currency="£">£</span>
               </div>
             </div>
           </div>
@@ -373,10 +397,10 @@
               <label>计费周期（天）</label>
               <input type="number" id="fCycle" value="365" />
               <div class="quick-row">
-                <span class="chip" data-cycle="30">月付 30</span>
-                <span class="chip" data-cycle="90">季付 90</span>
-                <span class="chip" data-cycle="180">半年 180</span>
-                <span class="chip" data-cycle="365">年付 365</span>
+                <span class="chip" data-cycle="30">30 月</span>
+                <span class="chip" data-cycle="90">90 季</span>
+                <span class="chip" data-cycle="180">180 半年</span>
+                <span class="chip" data-cycle="365">365 年</span>
               </div>
             </div>
             <div class="field">
@@ -396,19 +420,18 @@
           </div>
         </div>
 
-        <!-- 3. Traffic -->
-        <div class="section">
-          <div class="section-title">3. 流量限额</div>
+        <div>
+          <div class="sec-title">3 · 流量限额</div>
           <div class="grid-2">
             <div class="field">
               <label>流量上限（GB，0 表示不限）</label>
               <input type="number" step="1" id="fTrafficGB" value="0" />
               <div class="quick-row">
                 <span class="chip" data-gb="0">不限</span>
-                <span class="chip" data-gb="500">500 GB</span>
-                <span class="chip" data-gb="1000">1 TB</span>
-                <span class="chip" data-gb="2000">2 TB</span>
-                <span class="chip" data-gb="5000">5 TB</span>
+                <span class="chip" data-gb="500">500G</span>
+                <span class="chip" data-gb="1000">1T</span>
+                <span class="chip" data-gb="2000">2T</span>
+                <span class="chip" data-gb="5000">5T</span>
               </div>
             </div>
             <div class="field">
@@ -425,10 +448,10 @@
         </div>
       </div>
       <div class="drawer-foot">
-        <button id="btnDeleteNode" class="danger" style="display:none">删除节点</button>
+        <button id="btnDeleteNode" class="btn danger" style="display:none">删除</button>
         <div style="margin-left:auto;display:flex;gap:8px">
-          <button id="btnCancelDrawer">取消</button>
-          <button id="btnSaveNode" class="primary">一键保存</button>
+          <button id="btnCancelDrawer" class="btn">取消</button>
+          <button id="btnSaveNode" class="btn primary">保存</button>
         </div>
       </div>
     </div>
@@ -438,45 +461,25 @@
   <div class="modal-bg" id="batchModal">
     <div class="modal">
       <h3>批量修改已选节点（留空项保持不变）</h3>
-      <div class="field">
-        <label>统一修改分组</label>
-        <input type="text" id="bGroup" placeholder="留空不修改" />
-      </div>
-      <div class="field">
-        <label>追加标签（自动去重，分号分隔）</label>
-        <input type="text" id="bAddTag" placeholder="例如：BGP" />
-      </div>
+      <div class="field"><label>统一修改分组</label><input type="text" id="bGroup" placeholder="留空不修改" /></div>
+      <div class="field"><label>追加标签（自动去重，分号分隔）</label><input type="text" id="bAddTag" placeholder="例如：BGP" /></div>
       <div class="grid-2">
         <div class="field">
           <label>自动续费</label>
-          <select id="bAutoRenewal">
-            <option value="">不修改</option>
-            <option value="true">开启</option>
-            <option value="false">关闭</option>
-          </select>
+          <select id="bAutoRenewal"><option value="">不修改</option><option value="true">开启</option><option value="false">关闭</option></select>
         </div>
         <div class="field">
           <label>隐藏节点</label>
-          <select id="bHidden">
-            <option value="">不修改</option>
-            <option value="true">隐藏</option>
-            <option value="false">显示</option>
-          </select>
+          <select id="bHidden"><option value="">不修改</option><option value="true">隐藏</option><option value="false">显示</option></select>
         </div>
       </div>
       <div class="field">
         <label>流量计算方式</label>
-        <select id="bTrafficType">
-          <option value="">不修改</option>
-          <option value="sum">总和（sum）</option>
-          <option value="max">双向取大（max）</option>
-          <option value="up">仅上行（up）</option>
-          <option value="down">仅下行（down）</option>
-        </select>
+        <select id="bTrafficType"><option value="">不修改</option><option value="sum">总和</option><option value="max">双向取大</option><option value="up">仅上行</option><option value="down">仅下行</option></select>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
-        <button id="btnCloseBatch">取消</button>
-        <button id="btnApplyBatch" class="primary">应用到选中节点</button>
+        <button id="btnCloseBatch" class="btn">取消</button>
+        <button id="btnApplyBatch" class="btn primary">应用</button>
       </div>
     </div>
   </div>
@@ -485,14 +488,13 @@
   <div class="modal-bg" id="tokenModal">
     <div class="modal">
       <h3>节点已创建</h3>
-      <p style="margin:0 0 8px;font-size:12.5px;color:var(--zen-fg-muted)">请保存或复制以下节点 UUID 与 Token 用于 Agent 部署：</p>
       <label style="font-size:12px;color:var(--zen-fg-subtle)">UUID</label>
       <div class="code-box" id="tUuid"></div>
       <label style="font-size:12px;color:var(--zen-fg-subtle)">Token</label>
       <div class="code-box" id="tToken"></div>
       <div style="display:flex;justify-content:flex-end;gap:8px">
-        <button id="btnCopyToken" class="primary">复制 Token</button>
-        <button id="btnCloseToken">关闭</button>
+        <button id="btnCopyToken" class="btn primary">复制 Token</button>
+        <button id="btnCloseToken" class="btn">关闭</button>
       </div>
     </div>
   </div>
@@ -507,8 +509,9 @@
     let nodes = [];
     let selectedGroup = "ALL";
     let quickFilter = "all";
+    let sortMode = "server";
     let selectedUuids = new Set();
-    let editingUuid = null; // null = create mode
+    let editingUuid = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -517,10 +520,9 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+      el._t = setTimeout(() => el.classList.remove("show"), 2500);
     }
 
-    // Sync dark mode from parent Komari admin if same-origin
     function syncTheme() {
       try {
         const parentDark = window.parent && window.parent.document.documentElement.classList.contains("dark");
@@ -530,7 +532,6 @@
     syncTheme();
     $("btnTheme").onclick = () => document.documentElement.classList.toggle("dark");
 
-    // Komari JSON-RPC 2.0 helper
     async function rpc(method, params = {}) {
       const res = await fetch("/api/rpc2", {
         method: "POST",
@@ -544,16 +545,31 @@
       return data.result;
     }
 
+    // Detect missing fields for onboarding audit
+    function getMissingFields(n) {
+      const missing = [];
+      if (!n.group || !n.group.trim()) missing.push("分组");
+      if (!n.tags || !n.tags.trim()) missing.push("标签");
+      const isFree = n.price === -1;
+      if (n.price === 0 || n.price === undefined || n.price === null) missing.push("账单");
+      if (!isFree && !n.expired_at) missing.push("到期");
+      if (!n.traffic_limit || n.traffic_limit <= 0) missing.push("流量");
+      return missing;
+    }
+
     async function loadNodes() {
       try {
         const res = await rpc("admin:listClients");
-        nodes = Array.isArray(res) ? res : (res && res.clients) || [];
-        nodes.sort((a, b) => (a.weight || 0) - (b.weight || 0) || (a.name || "").localeCompare(b.name || ""));
-        renderStats();
+        const raw = Array.isArray(res) ? res : (res && res.clients) || [];
+        // Preserve exact server list order: weight ASC, then original server index
+        nodes = raw.map((item, idx) => ({ ...item, _idx: idx, _missing: getMissingFields(item) }));
+        nodes.sort((a, b) => (a.weight || 0) - (b.weight || 0) || a._idx - b._idx);
+        nodes.forEach((n, i) => { n._order = i + 1; });
+        renderMetrics();
         renderGroupPills();
         renderTable();
       } catch (err) {
-        $("nodeBody").innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--zen-danger)">加载失败：${err.message}（请确认已登录 Komari 后台）</td></tr>`;
+        $("nodeBody").innerHTML = `<tr><td colspan="8" style="text-align:center;padding:36px;color:var(--zen-danger)">加载失败：${err.message}</td></tr>`;
       }
     }
 
@@ -567,25 +583,29 @@
     function formatDate(iso) {
       if (!iso) return "";
       const d = new Date(iso);
-      if (isNaN(d.getTime())) return "";
-      return d.toISOString().slice(0, 10);
+      return isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
     }
 
-    function renderStats() {
+    function renderMetrics() {
+      const incompleteCount = nodes.filter((n) => n._missing.length > 0).length;
       const groups = new Set(nodes.map((n) => n.group).filter(Boolean));
+      const expCount = nodes.filter((n) => { const d = daysUntil(n.expired_at); return d !== null && d <= 30; }).length;
       const freeCount = nodes.filter((n) => n.price === -1).length;
-      const expCount = nodes.filter((n) => {
-        const d = daysUntil(n.expired_at);
-        return d !== null && d <= 30;
-      }).length;
-      const hiddenCount = nodes.filter((n) => n.hidden).length;
-      $("stats").innerHTML = `
-        <div class="stat-card"><div class="stat-label">节点总数</div><div class="stat-val mono">${nodes.length}</div></div>
-        <div class="stat-card"><div class="stat-label">分组数</div><div class="stat-val mono">${groups.size}</div></div>
-        <div class="stat-card"><div class="stat-label">30天内到期</div><div class="stat-val mono">${expCount}</div></div>
-        <div class="stat-card"><div class="stat-label">免费 / 隐藏</div><div class="stat-val mono">${freeCount} / ${hiddenCount}</div></div>
+      $("btnFilterIncomplete").textContent = `待完善 (${incompleteCount})`;
+      $("metricStrip").innerHTML = `
+        <div class="metric-item clickable" onclick="setFilter('all')"><div class="metric-label">节点总数</div><div class="metric-val mono">${nodes.length}</div></div>
+        <div class="metric-item clickable" onclick="setFilter('incomplete')"><div class="metric-label">待完善信息</div><div class="metric-val mono ${incompleteCount > 0 ? "warn" : ""}">${incompleteCount}</div></div>
+        <div class="metric-item clickable" onclick="setFilter('expiring')"><div class="metric-label">30天内到期</div><div class="metric-val mono">${expCount}</div></div>
+        <div class="metric-item"><div class="metric-label">分组数</div><div class="metric-val mono">${groups.size}</div></div>
+        <div class="metric-item clickable" onclick="setFilter('free')"><div class="metric-label">免费节点</div><div class="metric-val mono">${freeCount}</div></div>
       `;
     }
+
+    window.setFilter = function (f) {
+      quickFilter = f;
+      document.querySelectorAll("#filterBar [data-filter]").forEach((x) => x.classList.toggle("active", x.dataset.filter === f));
+      renderTable();
+    };
 
     function getAllGroups() {
       const set = new Set(PRESET_GROUPS);
@@ -595,79 +615,95 @@
 
     function renderGroupPills() {
       const counts = {};
-      nodes.forEach((n) => {
-        const g = n.group || "未分组";
-        counts[g] = (counts[g] || 0) + 1;
-      });
+      nodes.forEach((n) => { const g = n.group || "未分组"; counts[g] = (counts[g] || 0) + 1; });
       const existing = Object.keys(counts).sort();
-      let html = `<span class="pill ${selectedGroup === "ALL" ? "active" : ""}" data-g="ALL">全部分组 (${nodes.length})</span>`;
+      let html = `<span class="g-pill ${selectedGroup === "ALL" ? "active" : ""}" data-g="ALL">全部 (${nodes.length})</span>`;
       existing.forEach((g) => {
-        html += `<span class="pill ${selectedGroup === g ? "active" : ""}" data-g="${g}">${g} (${counts[g]})</span>`;
+        html += `<span class="g-pill ${selectedGroup === g ? "active" : ""}" data-g="${g}">${g} (${counts[g]})</span>`;
       });
       $("groupPills").innerHTML = html;
-      $("groupPills").querySelectorAll(".pill").forEach((el) => {
-        el.onclick = () => {
-          selectedGroup = el.dataset.g;
-          renderGroupPills();
-          renderTable();
-        };
+      $("groupPills").querySelectorAll(".g-pill").forEach((el) => {
+        el.onclick = () => { selectedGroup = el.dataset.g; renderGroupPills(); renderTable(); };
       });
     }
 
-    function filteredNodes() {
+    function filteredAndSortedNodes() {
       const q = $("searchInput").value.trim().toLowerCase();
-      return nodes.filter((n) => {
+      let list = nodes.filter((n) => {
         const g = n.group || "未分组";
         if (selectedGroup !== "ALL" && g !== selectedGroup) return false;
+        if (quickFilter === "incomplete" && n._missing.length === 0) return false;
+        if (quickFilter === "no-group" && n.group && n.group.trim()) return false;
+        if (quickFilter === "no-billing" && !(n.price === 0 || n.price === undefined || n.price === null)) return false;
+        if (quickFilter === "no-expiry" && (n.price === -1 || !!n.expired_at)) return false;
+        if (quickFilter === "no-traffic" && n.traffic_limit > 0) return false;
+        if (quickFilter === "no-tags" && n.tags && n.tags.trim()) return false;
         if (quickFilter === "free" && n.price !== -1) return false;
         if (quickFilter === "hidden" && !n.hidden) return false;
-        if (quickFilter === "expiring") {
-          const d = daysUntil(n.expired_at);
-          if (d === null || d > 30) return false;
-        }
+        if (quickFilter === "expiring") { const d = daysUntil(n.expired_at); if (d === null || d > 30) return false; }
         if (q) {
           const hay = [n.name, n.group, n.tags, n.public_remark, n.remark, n.ipv4, n.ipv6, n.region].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
+
+      list = [...list];
+      if (sortMode === "server") list.sort((a, b) => a._order - b._order);
+      else if (sortMode === "incomplete") list.sort((a, b) => b._missing.length - a._missing.length || a._order - b._order);
+      else if (sortMode === "name") list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      else if (sortMode === "expiry") {
+        list.sort((a, b) => {
+          const da = daysUntil(a.expired_at) ?? 999999;
+          const db = daysUntil(b.expired_at) ?? 999999;
+          return da - db || a._order - b._order;
+        });
+      }
+      return list;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
     function renderTable() {
-      const list = filteredNodes();
+      const list = filteredAndSortedNodes();
       if (!list.length) {
-        $("nodeBody").innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--zen-fg-subtle)">没有匹配的节点</td></tr>`;
+        $("nodeBody").innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--zen-fg-subtle)">没有符合条件的节点</td></tr>`;
         return;
       }
       $("nodeBody").innerHTML = list.map((n) => {
         const tags = (n.tags || "").split(";").map((t) => t.trim()).filter(Boolean);
-        const priceStr = n.price === -1 ? "免费" : (n.price > 0 ? `${n.currency || "$"}${n.price} / ${n.billing_cycle || 0}d` : "—");
+        const priceStr = n.price === -1 ? "免费" : (n.price > 0 ? `${n.currency || "$"}${n.price} / ${n.billing_cycle || 0}d` : "未填");
         const expDate = formatDate(n.expired_at);
         const dLeft = daysUntil(n.expired_at);
-        const expStr = expDate ? (expDate.startsWith("209") ? "长期" : `${expDate}${dLeft !== null ? ` (${dLeft}d)` : ""}`) : "—";
+        const expStr = expDate ? (expDate.startsWith("209") ? "长期" : `${expDate}${dLeft !== null ? ` (${dLeft}d)` : ""}`) : (n.price === -1 ? "—" : "未填");
         const gb = n.traffic_limit ? Math.round((n.traffic_limit / GB) * 100) / 100 : 0;
-        const trafficStr = gb > 0 ? `${gb} GB · ${n.traffic_limit_type || "sum"}` : "不限";
+        const trafficStr = gb > 0 ? `${gb} GB · ${n.traffic_limit_type || "sum"}` : "未设";
         const checked = selectedUuids.has(n.uuid) ? "checked" : "";
+        const missingHtml = n._missing.length ? `<div class="missing-hint">待完善：${n._missing.join(" · ")}</div>` : "";
         return `
           <tr>
             <td><input type="checkbox" class="row-check" data-uuid="${n.uuid}" ${checked} /></td>
+            <td class="mono"><span class="order-idx">${n._order}</span></td>
             <td>
-              <div class="node-name">
+              <div class="node-title">
                 <span>${escapeHtml(n.name || "未命名")}</span>
-                ${n.hidden ? '<span class="badge-hidden">隐藏</span>' : ""}
+                ${n.hidden ? '<span class="tag">隐藏</span>' : ""}
               </div>
-              <div class="node-sub">${escapeHtml(n.public_remark || n.ipv4 || n.uuid.slice(0, 8))}</div>
+              <div class="node-meta">${escapeHtml(n.public_remark || n.ipv4 || n.uuid.slice(0, 8))}</div>
+              ${missingHtml}
             </td>
-            <td><span class="tag">${escapeHtml(n.group || "未分组")}</span></td>
-            <td>${tags.map((t) => `<span class="tag accent">${escapeHtml(t)}</span>`).join("") || '<span style="color:var(--zen-fg-subtle)">—</span>'}</td>
+            <td>${n.group ? `<span class="tag">${escapeHtml(n.group)}</span>` : '<span style="color:var(--zen-fg-faint)">未分组</span>'}</td>
+            <td>${tags.map((t) => `<span class="tag accent">${escapeHtml(t)}</span>`).join("") || '<span style="color:var(--zen-fg-faint)">—</span>'}</td>
             <td class="mono" style="font-size:12.5px">
               <div>${escapeHtml(priceStr)} ${n.auto_renewal ? "↻" : ""}</div>
-              <div class="node-sub">${escapeHtml(expStr)}</div>
+              <div class="node-meta">${escapeHtml(expStr)}</div>
             </td>
             <td class="mono" style="font-size:12.5px">${escapeHtml(trafficStr)}</td>
             <td style="text-align:right;white-space:nowrap">
-              <button class="sm" data-edit="${n.uuid}">编辑</button>
-              <button class="sm" data-clone="${n.uuid}">克隆</button>
+              <button class="btn sm" data-edit="${n.uuid}">编辑</button>
+              <button class="btn sm" data-clone="${n.uuid}">克隆</button>
             </td>
           </tr>
         `;
@@ -675,8 +711,7 @@
 
       $("nodeBody").querySelectorAll(".row-check").forEach((cb) => {
         cb.onchange = () => {
-          if (cb.checked) selectedUuids.add(cb.dataset.uuid);
-          else selectedUuids.delete(cb.dataset.uuid);
+          if (cb.checked) selectedUuids.add(cb.dataset.uuid); else selectedUuids.delete(cb.dataset.uuid);
           updateBatchBar();
         };
       });
@@ -688,10 +723,6 @@
       });
     }
 
-    function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    }
-
     function updateBatchBar() {
       $("selectedCount").textContent = selectedUuids.size;
       $("batchBar").classList.toggle("show", selectedUuids.size > 0);
@@ -699,10 +730,7 @@
 
     function renderChips() {
       $("groupChips").innerHTML = getAllGroups().map((g) => `<span class="chip" data-set-group="${escapeHtml(g)}">${escapeHtml(g)}</span>`).join("");
-      $("groupChips").querySelectorAll("[data-set-group]").forEach((c) => {
-        c.onclick = () => { $("fGroup").value = c.dataset.setGroup; };
-      });
-
+      $("groupChips").querySelectorAll("[data-set-group]").forEach((c) => c.onclick = () => $("fGroup").value = c.dataset.setGroup);
       const allTags = new Set(PRESET_TAGS);
       nodes.forEach((n) => (n.tags || "").split(";").map((t) => t.trim()).filter(Boolean).forEach((t) => allTags.add(t)));
       $("tagChips").innerHTML = Array.from(allTags).slice(0, 14).map((t) => `<span class="chip" data-toggle-tag="${escapeHtml(t)}">${escapeHtml(t)}</span>`).join("");
@@ -720,7 +748,7 @@
     function openEditor(node, isClone) {
       renderChips();
       editingUuid = (!node || isClone) ? null : node.uuid;
-      $("drawerTitle").textContent = !node ? "新建节点（三合一）" : (isClone ? `克隆节点：${node.name}` : `编辑节点：${node.name}`);
+      $("drawerTitle").textContent = !node ? "新建节点" : (isClone ? `克隆：${node.name}` : `编辑：${node.name}`);
       $("btnDeleteNode").style.display = editingUuid ? "inline-flex" : "none";
 
       $("fName").value = !node ? "" : (isClone ? `${node.name} Copy` : (node.name || ""));
@@ -763,7 +791,7 @@
         }
 
         const expVal = $("fExpiredAt").value;
-        const payload = {
+        await rpc("admin:editClient", {
           uuid: targetUuid,
           name,
           group: $("fGroup").value.trim(),
@@ -779,9 +807,7 @@
           expired_at: expVal ? new Date(expVal + "T00:00:00Z").toISOString() : null,
           traffic_limit: Math.round((Number($("fTrafficGB").value) || 0) * GB),
           traffic_limit_type: $("fTrafficType").value || "sum"
-        };
-
-        await rpc("admin:editClient", payload);
+        });
         closeDrawer();
         await loadNodes();
 
@@ -812,7 +838,6 @@
       }
     }
 
-    // Quick chip bindings
     document.querySelectorAll("[data-price]").forEach((c) => c.onclick = () => $("fPrice").value = c.dataset.price);
     document.querySelectorAll("[data-currency]").forEach((c) => c.onclick = () => $("fCurrency").value = c.dataset.currency);
     document.querySelectorAll("[data-cycle]").forEach((c) => c.onclick = () => $("fCycle").value = c.dataset.cycle);
@@ -821,12 +846,10 @@
       const v = c.dataset.exp;
       if (v === "clear") { $("fExpiredAt").value = ""; return; }
       if (v === "long") { $("fExpiredAt").value = "2099-12-31"; return; }
-      const d = new Date();
-      d.setDate(d.getDate() + Number(v));
+      const d = new Date(); d.setDate(d.getDate() + Number(v));
       $("fExpiredAt").value = d.toISOString().slice(0, 10);
     });
 
-    // Events
     $("btnRefresh").onclick = loadNodes;
     $("btnNew").onclick = () => openEditor(null, false);
     $("btnCloseDrawer").onclick = closeDrawer;
@@ -835,16 +858,19 @@
     $("btnDeleteNode").onclick = deleteNode;
     $("searchInput").oninput = renderTable;
 
-    document.querySelectorAll("[data-filter]").forEach((el) => {
+    document.querySelectorAll("#filterBar [data-filter]").forEach((el) => {
+      el.onclick = () => setFilter(el.dataset.filter);
+    });
+    document.querySelectorAll("[data-sort]").forEach((el) => {
       el.onclick = () => {
-        quickFilter = el.dataset.filter;
-        document.querySelectorAll("[data-filter]").forEach((x) => x.classList.toggle("active", x === el));
+        sortMode = el.dataset.sort;
+        document.querySelectorAll("[data-sort]").forEach((x) => x.classList.toggle("active", x === el));
         renderTable();
       };
     });
 
     $("checkAll").onchange = (e) => {
-      const list = filteredNodes();
+      const list = filteredAndSortedNodes();
       if (e.target.checked) list.forEach((n) => selectedUuids.add(n.uuid));
       else list.forEach((n) => selectedUuids.delete(n.uuid));
       updateBatchBar();
@@ -852,7 +878,6 @@
     };
     $("btnClearSel").onclick = () => { selectedUuids.clear(); $("checkAll").checked = false; updateBatchBar(); renderTable(); };
 
-    // Batch modal
     $("btnBatchEdit").onclick = () => $("batchModal").classList.add("open");
     $("btnCloseBatch").onclick = () => $("batchModal").classList.remove("open");
     $("btnApplyBatch").onclick = async () => {
@@ -861,7 +886,6 @@
       const autoRen = $("bAutoRenewal").value;
       const hidden = $("bHidden").value;
       const tType = $("bTrafficType").value;
-
       const targets = Array.from(selectedUuids);
       let ok = 0;
       for (const uuid of targets) {
@@ -887,12 +911,8 @@
       await loadNodes();
     };
 
-    // Token modal
     $("btnCloseToken").onclick = () => $("tokenModal").classList.remove("open");
-    $("btnCopyToken").onclick = async () => {
-      await navigator.clipboard.writeText($("tToken").textContent);
-      toast("已复制 Token");
-    };
+    $("btnCopyToken").onclick = async () => { await navigator.clipboard.writeText($("tToken").textContent); toast("已复制 Token"); };
 
     loadNodes();
   </script>
