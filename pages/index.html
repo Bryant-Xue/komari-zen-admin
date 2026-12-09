@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zen 节点工作台 · Komari</title>
+  <style>
+    :root {
+      --zen-bg: #dad8ca;
+      --zen-surface: #e7e5da;
+      --zen-elevate: rgba(255, 255, 255, 0.34);
+      --zen-fg: #383733;
+      --zen-fg-strong: #252420;
+      --zen-fg-muted: #54534d;
+      --zen-fg-subtle: #7c7b72;
+      --zen-line: rgba(20, 20, 19, 0.11);
+      --zen-line-strong: rgba(20, 20, 19, 0.22);
+      --zen-accent: #d97706;
+      --zen-accent-muted: #b45309;
+      --zen-accent-soft: rgba(217, 119, 6, 0.12);
+      --zen-success: #16a34a;
+      --zen-danger: #e11d48;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    html.dark {
+      --zen-bg: #1c1b19;
+      --zen-surface: #252321;
+      --zen-elevate: rgba(255, 255, 255, 0.04);
+      --zen-fg: #cac9c2;
+      --zen-fg-strong: #efefed;
+      --zen-fg-muted: #a5a49c;
+      --zen-fg-subtle: #7c7b72;
+      --zen-line: rgba(255, 255, 255, 0.09);
+      --zen-line-strong: rgba(255, 255, 255, 0.18);
+      --zen-accent: #fbbf24;
+      --zen-accent-muted: #f59e0b;
+      --zen-accent-soft: rgba(251, 191, 36, 0.14);
+      --zen-success: #4ade80;
+      --zen-danger: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--zen-bg);
+      color: var(--zen-fg);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
+
+    /* Header */
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--zen-line);
+    }
+    .title-wrap h1 {
+      margin: 0; font-size: 20px; font-weight: 600; color: var(--zen-fg-strong);
+      letter-spacing: -0.01em;
+    }
+    .title-wrap p { margin: 2px 0 0; font-size: 12.5px; color: var(--zen-fg-subtle); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons */
+    button {
+      font-family: inherit; font-size: 13px; cursor: pointer;
+      border: 1px solid var(--zen-line-strong); border-radius: var(--radius-sm);
+      background: var(--zen-surface); color: var(--zen-fg);
+      padding: 6px 12px; transition: all 0.14s ease; display: inline-flex;
+      align-items: center; gap: 6px;
+    }
+    button:hover { border-color: var(--zen-accent); color: var(--zen-fg-strong); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary {
+      background: var(--zen-accent); border-color: var(--zen-accent);
+      color: #fff; font-weight: 500;
+    }
+    html.dark button.primary { color: #1c1b19; }
+    button.primary:hover { background: var(--zen-accent-muted); border-color: var(--zen-accent-muted); }
+    button.danger { color: var(--zen-danger); border-color: rgba(225, 29, 72, 0.3); }
+    button.danger:hover { background: rgba(225, 29, 72, 0.1); border-color: var(--zen-danger); }
+    button.ghost { background: transparent; border-color: transparent; padding: 4px 8px; }
+    button.ghost:hover { background: var(--zen-elevate); }
+    button.sm { padding: 3px 8px; font-size: 12px; }
+
+    /* Stats & Filters */
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin: 16px 0;
+    }
+    .stat-card {
+      background: var(--zen-surface); border: 1px solid var(--zen-line);
+      border-radius: var(--radius); padding: 12px 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--zen-fg-subtle); }
+    .stat-val { font-size: 20px; font-weight: 600; color: var(--zen-fg-strong); margin-top: 2px; }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      justify-content: space-between; margin-bottom: 12px;
+    }
+    .search-box {
+      flex: 1; min-width: 220px; max-width: 360px;
+      background: var(--zen-surface); border: 1px solid var(--zen-line-strong);
+      border-radius: var(--radius-sm); padding: 7px 11px; color: var(--zen-fg);
+      font-size: 13px; outline: none;
+    }
+    .search-box:focus { border-color: var(--zen-accent); }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .pill {
+      padding: 3px 10px; border-radius: 999px; font-size: 12px;
+      border: 1px solid var(--zen-line); background: var(--zen-surface);
+      color: var(--zen-fg-muted); cursor: pointer; user-select: none;
+    }
+    .pill:hover { border-color: var(--zen-line-strong); color: var(--zen-fg-strong); }
+    .pill.active {
+      background: var(--zen-accent-soft); border-color: var(--zen-accent);
+      color: var(--zen-accent-muted); font-weight: 500;
+    }
+    html.dark .pill.active { color: var(--zen-accent); }
+
+    /* Batch bar */
+    .batch-bar {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 10px; padding: 10px 14px; margin-bottom: 12px;
+      background: var(--zen-accent-soft); border: 1px solid var(--zen-accent);
+      border-radius: var(--radius);
+    }
+    .batch-bar.show { display: flex; }
+
+    /* Table */
+    .table-wrap {
+      background: var(--zen-surface); border: 1px solid var(--zen-line);
+      border-radius: var(--radius); overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--zen-line); vertical-align: middle; }
+    th { font-size: 12px; font-weight: 500; color: var(--zen-fg-subtle); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--zen-elevate); }
+
+    .node-name { font-weight: 500; color: var(--zen-fg-strong); display: flex; align-items: center; gap: 6px; }
+    .node-sub { font-size: 11.5px; color: var(--zen-fg-subtle); margin-top: 2px; }
+    .tag {
+      display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11.5px;
+      background: var(--zen-bg); border: 1px solid var(--zen-line); color: var(--zen-fg-muted);
+      margin-right: 4px; margin-bottom: 2px;
+    }
+    .tag.accent { border-color: var(--zen-accent); color: var(--zen-accent-muted); background: var(--zen-accent-soft); }
+    html.dark .tag.accent { color: var(--zen-accent); }
+    .badge-hidden { font-size: 11px; color: var(--zen-fg-subtle); border: 1px dashed var(--zen-line-strong); padding: 0 5px; border-radius: 4px; }
+
+    /* Drawer */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35);
+      display: none; justify-content: flex-end; z-index: 50;
+    }
+    .overlay.open { display: flex; }
+    .drawer {
+      width: min(560px, 100vw); height: 100%; background: var(--zen-bg);
+      border-left: 1px solid var(--zen-line-strong); display: flex; flex-direction: column;
+    }
+    .drawer-head {
+      padding: 16px 20px; background: var(--zen-surface); border-bottom: 1px solid var(--zen-line);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-head h2 { margin: 0; font-size: 16px; color: var(--zen-fg-strong); }
+    .drawer-body { padding: 18px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 18px; }
+    .drawer-foot {
+      padding: 12px 20px; background: var(--zen-surface); border-top: 1px solid var(--zen-line);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    .section {
+      background: var(--zen-surface); border: 1px solid var(--zen-line);
+      border-radius: var(--radius); padding: 14px 16px;
+    }
+    .section-title {
+      font-size: 12.5px; font-weight: 600; color: var(--zen-fg-strong);
+      text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 12px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { font-size: 12px; color: var(--zen-fg-muted); }
+    .field input[type="text"],
+    .field input[type="number"],
+    .field input[type="date"],
+    .field select,
+    .field textarea {
+      width: 100%; padding: 7px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--zen-line-strong); background: var(--zen-bg);
+      color: var(--zen-fg-strong); font-family: inherit; font-size: 13px; outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--zen-accent); }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .chip {
+      padding: 2px 8px; border-radius: 999px; font-size: 11.5px;
+      border: 1px solid var(--zen-line-strong); background: var(--zen-bg);
+      color: var(--zen-fg-muted); cursor: pointer;
+    }
+    .chip:hover, .chip.active { border-color: var(--zen-accent); color: var(--zen-accent-muted); background: var(--zen-accent-soft); }
+    html.dark .chip:hover, html.dark .chip.active { color: var(--zen-accent); }
+
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 0; font-size: 13px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 100;
+      background: var(--zen-fg-strong); color: var(--zen-bg);
+      padding: 9px 14px; border-radius: var(--radius-sm); font-size: 13px;
+      opacity: 0; transform: translateY(8px); transition: all 0.2s ease; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Modal for new token / batch */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4);
+      display: none; align-items: center; justify-content: center; z-index: 60;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: min(460px, 92vw); background: var(--zen-surface);
+      border: 1px solid var(--zen-line-strong); border-radius: var(--radius); padding: 18px 20px;
+    }
+    .modal h3 { margin: 0 0 10px; font-size: 15px; color: var(--zen-fg-strong); }
+    .code-box {
+      background: var(--zen-bg); border: 1px solid var(--zen-line); border-radius: var(--radius-sm);
+      padding: 8px 10px; font-family: var(--font-mono); font-size: 12px; word-break: break-all;
+      margin: 6px 0 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title-wrap">
+        <h1>Zen 节点工作台</h1>
+        <p>三合一快速录入（基础信息 · 账单 · 流量） · 模板克隆 · 批量管理</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnTheme" title="切换明暗">切换明暗</button>
+        <button id="btnRefresh">刷新</button>
+        <button id="btnNew" class="primary">+ 新建节点</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="toolbar">
+      <input id="searchInput" class="search-box" type="text" placeholder="搜索名称、分组、标签、备注、IP..." />
+      <div class="header-actions">
+        <span class="pill active" data-filter="all">全部</span>
+        <span class="pill" data-filter="expiring">30天内到期</span>
+        <span class="pill" data-filter="free">免费节点</span>
+        <span class="pill" data-filter="hidden">已隐藏</span>
+      </div>
+    </div>
+
+    <div class="pills" id="groupPills"></div>
+
+    <div class="batch-bar" id="batchBar">
+      <div>已选中 <strong class="mono" id="selectedCount">0</strong> 个节点</div>
+      <div class="header-actions">
+        <button id="btnBatchEdit" class="primary sm">批量修改</button>
+        <button id="btnClearSel" class="sm">取消选择</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:32px"><input type="checkbox" id="checkAll" /></th>
+            <th>名称 / 备注</th>
+            <th>分组</th>
+            <th>标签</th>
+            <th>账单 / 到期</th>
+            <th>流量上限</th>
+            <th style="text-align:right">操作</th>
+          </tr>
+        </thead>
+        <tbody id="nodeBody">
+          <tr><td colspan="7" style="text-align:center;padding:32px;color:var(--zen-fg-subtle)">正在加载节点列表...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Three-in-One Editor Drawer -->
+  <div class="overlay" id="drawerOverlay">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2 id="drawerTitle">编辑节点</h2>
+        <button class="ghost" id="btnCloseDrawer">✕</button>
+      </div>
+      <div class="drawer-body">
+        <!-- 1. Basic -->
+        <div class="section">
+          <div class="section-title">1. 基础信息</div>
+          <div class="field">
+            <label>名称（推荐格式：商家 地区/标识，如 DMIT US）</label>
+            <input type="text" id="fName" placeholder="例如：DMIT HK" />
+          </div>
+          <div class="field">
+            <label>分组</label>
+            <input type="text" id="fGroup" placeholder="选择下方胶囊或手动输入" />
+            <div class="quick-row" id="groupChips"></div>
+          </div>
+          <div class="field">
+            <label>标签（多个用英文分号 ; 分隔）</label>
+            <input type="text" id="fTags" placeholder="例如：Eyeball INTRO;BGP" />
+            <div class="quick-row" id="tagChips"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>公开备注（前台可见）</label>
+              <input type="text" id="fPublicRemark" placeholder="简短说明，可留空" />
+            </div>
+            <div class="field">
+              <label>权重（排序，越小越靠前）</label>
+              <input type="number" id="fWeight" value="0" />
+            </div>
+          </div>
+          <div class="field">
+            <label>私有备注（仅后台可见）</label>
+            <input type="text" id="fRemark" placeholder="可留空" />
+          </div>
+          <div class="switch-row">
+            <span>隐藏节点（未登录时前台不可见）</span>
+            <input type="checkbox" id="fHidden" />
+          </div>
+        </div>
+
+        <!-- 2. Billing -->
+        <div class="section">
+          <div class="section-title">2. 账单与续费</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>价格（0 隐藏，-1 免费）</label>
+              <input type="number" step="0.01" id="fPrice" value="0" />
+              <div class="quick-row">
+                <span class="chip" data-price="-1">免费 (-1)</span>
+                <span class="chip" data-price="0">隐藏 (0)</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>币种</label>
+              <input type="text" id="fCurrency" value="$" />
+              <div class="quick-row">
+                <span class="chip" data-currency="$">$ USD</span>
+                <span class="chip" data-currency="¥">¥ CNY</span>
+                <span class="chip" data-currency="€">€ EUR</span>
+                <span class="chip" data-currency="£">£ GBP</span>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>计费周期（天）</label>
+              <input type="number" id="fCycle" value="365" />
+              <div class="quick-row">
+                <span class="chip" data-cycle="30">月付 30</span>
+                <span class="chip" data-cycle="90">季付 90</span>
+                <span class="chip" data-cycle="180">半年 180</span>
+                <span class="chip" data-cycle="365">年付 365</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>到期时间</label>
+              <input type="date" id="fExpiredAt" />
+              <div class="quick-row">
+                <span class="chip" data-exp="30">+30天</span>
+                <span class="chip" data-exp="365">+1年</span>
+                <span class="chip" data-exp="long">长期</span>
+                <span class="chip" data-exp="clear">清空</span>
+              </div>
+            </div>
+          </div>
+          <div class="switch-row">
+            <span>自动续费</span>
+            <input type="checkbox" id="fAutoRenewal" />
+          </div>
+        </div>
+
+        <!-- 3. Traffic -->
+        <div class="section">
+          <div class="section-title">3. 流量限额</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>流量上限（GB，0 表示不限）</label>
+              <input type="number" step="1" id="fTrafficGB" value="0" />
+              <div class="quick-row">
+                <span class="chip" data-gb="0">不限</span>
+                <span class="chip" data-gb="500">500 GB</span>
+                <span class="chip" data-gb="1000">1 TB</span>
+                <span class="chip" data-gb="2000">2 TB</span>
+                <span class="chip" data-gb="5000">5 TB</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>计算方式</label>
+              <select id="fTrafficType">
+                <option value="sum">总和（上行 + 下行）</option>
+                <option value="max">双向取大（Max）</option>
+                <option value="min">双向取小（Min）</option>
+                <option value="up">仅上行（Up）</option>
+                <option value="down">仅下行（Down）</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button id="btnDeleteNode" class="danger" style="display:none">删除节点</button>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button id="btnCancelDrawer">取消</button>
+          <button id="btnSaveNode" class="primary">一键保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Edit Modal -->
+  <div class="modal-bg" id="batchModal">
+    <div class="modal">
+      <h3>批量修改已选节点（留空项保持不变）</h3>
+      <div class="field">
+        <label>统一修改分组</label>
+        <input type="text" id="bGroup" placeholder="留空不修改" />
+      </div>
+      <div class="field">
+        <label>追加标签（自动去重，分号分隔）</label>
+        <input type="text" id="bAddTag" placeholder="例如：BGP" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>自动续费</label>
+          <select id="bAutoRenewal">
+            <option value="">不修改</option>
+            <option value="true">开启</option>
+            <option value="false">关闭</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>隐藏节点</label>
+          <select id="bHidden">
+            <option value="">不修改</option>
+            <option value="true">隐藏</option>
+            <option value="false">显示</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>流量计算方式</label>
+        <select id="bTrafficType">
+          <option value="">不修改</option>
+          <option value="sum">总和（sum）</option>
+          <option value="max">双向取大（max）</option>
+          <option value="up">仅上行（up）</option>
+          <option value="down">仅下行（down）</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+        <button id="btnCloseBatch">取消</button>
+        <button id="btnApplyBatch" class="primary">应用到选中节点</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Token Modal -->
+  <div class="modal-bg" id="tokenModal">
+    <div class="modal">
+      <h3>节点已创建</h3>
+      <p style="margin:0 0 8px;font-size:12.5px;color:var(--zen-fg-muted)">请保存或复制以下节点 UUID 与 Token 用于 Agent 部署：</p>
+      <label style="font-size:12px;color:var(--zen-fg-subtle)">UUID</label>
+      <div class="code-box" id="tUuid"></div>
+      <label style="font-size:12px;color:var(--zen-fg-subtle)">Token</label>
+      <div class="code-box" id="tToken"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button id="btnCopyToken" class="primary">复制 Token</button>
+        <button id="btnCloseToken">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PRESET_GROUPS = ["CN (Mainland)", "HK", "JP", "US", "SG", "DE", "GB", "FR", "IEPL", "ETC", "CTs", "LOCAL"];
+    const PRESET_TAGS = ["FREE!", "Toy", "Eyeball INTRO", "BGP", "NAT", "IEPL"];
+    const GB = 1024 * 1024 * 1024;
+
+    let nodes = [];
+    let selectedGroup = "ALL";
+    let quickFilter = "all";
+    let selectedUuids = new Set();
+    let editingUuid = null; // null = create mode
+
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // Sync dark mode from parent Komari admin if same-origin
+    function syncTheme() {
+      try {
+        const parentDark = window.parent && window.parent.document.documentElement.classList.contains("dark");
+        if (parentDark) document.documentElement.classList.add("dark");
+      } catch (_) {}
+    }
+    syncTheme();
+    $("btnTheme").onclick = () => document.documentElement.classList.toggle("dark");
+
+    // Komari JSON-RPC 2.0 helper
+    async function rpc(method, params = {}) {
+      const res = await fetch("/api/rpc2", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method, params })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message || "RPC Error");
+      return data.result;
+    }
+
+    async function loadNodes() {
+      try {
+        const res = await rpc("admin:listClients");
+        nodes = Array.isArray(res) ? res : (res && res.clients) || [];
+        nodes.sort((a, b) => (a.weight || 0) - (b.weight || 0) || (a.name || "").localeCompare(b.name || ""));
+        renderStats();
+        renderGroupPills();
+        renderTable();
+      } catch (err) {
+        $("nodeBody").innerHTML = `<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--zen-danger)">加载失败：${err.message}（请确认已登录 Komari 后台）</td></tr>`;
+      }
+    }
+
+    function daysUntil(iso) {
+      if (!iso) return null;
+      const d = new Date(iso);
+      if (isNaN(d.getTime()) || d.getFullYear() >= 2090) return null;
+      return Math.ceil((d.getTime() - Date.now()) / 86400000);
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      return d.toISOString().slice(0, 10);
+    }
+
+    function renderStats() {
+      const groups = new Set(nodes.map((n) => n.group).filter(Boolean));
+      const freeCount = nodes.filter((n) => n.price === -1).length;
+      const expCount = nodes.filter((n) => {
+        const d = daysUntil(n.expired_at);
+        return d !== null && d <= 30;
+      }).length;
+      const hiddenCount = nodes.filter((n) => n.hidden).length;
+      $("stats").innerHTML = `
+        <div class="stat-card"><div class="stat-label">节点总数</div><div class="stat-val mono">${nodes.length}</div></div>
+        <div class="stat-card"><div class="stat-label">分组数</div><div class="stat-val mono">${groups.size}</div></div>
+        <div class="stat-card"><div class="stat-label">30天内到期</div><div class="stat-val mono">${expCount}</div></div>
+        <div class="stat-card"><div class="stat-label">免费 / 隐藏</div><div class="stat-val mono">${freeCount} / ${hiddenCount}</div></div>
+      `;
+    }
+
+    function getAllGroups() {
+      const set = new Set(PRESET_GROUPS);
+      nodes.forEach((n) => { if (n.group) set.add(n.group); });
+      return Array.from(set);
+    }
+
+    function renderGroupPills() {
+      const counts = {};
+      nodes.forEach((n) => {
+        const g = n.group || "未分组";
+        counts[g] = (counts[g] || 0) + 1;
+      });
+      const existing = Object.keys(counts).sort();
+      let html = `<span class="pill ${selectedGroup === "ALL" ? "active" : ""}" data-g="ALL">全部分组 (${nodes.length})</span>`;
+      existing.forEach((g) => {
+        html += `<span class="pill ${selectedGroup === g ? "active" : ""}" data-g="${g}">${g} (${counts[g]})</span>`;
+      });
+      $("groupPills").innerHTML = html;
+      $("groupPills").querySelectorAll(".pill").forEach((el) => {
+        el.onclick = () => {
+          selectedGroup = el.dataset.g;
+          renderGroupPills();
+          renderTable();
+        };
+      });
+    }
+
+    function filteredNodes() {
+      const q = $("searchInput").value.trim().toLowerCase();
+      return nodes.filter((n) => {
+        const g = n.group || "未分组";
+        if (selectedGroup !== "ALL" && g !== selectedGroup) return false;
+        if (quickFilter === "free" && n.price !== -1) return false;
+        if (quickFilter === "hidden" && !n.hidden) return false;
+        if (quickFilter === "expiring") {
+          const d = daysUntil(n.expired_at);
+          if (d === null || d > 30) return false;
+        }
+        if (q) {
+          const hay = [n.name, n.group, n.tags, n.public_remark, n.remark, n.ipv4, n.ipv6, n.region].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const list = filteredNodes();
+      if (!list.length) {
+        $("nodeBody").innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--zen-fg-subtle)">没有匹配的节点</td></tr>`;
+        return;
+      }
+      $("nodeBody").innerHTML = list.map((n) => {
+        const tags = (n.tags || "").split(";").map((t) => t.trim()).filter(Boolean);
+        const priceStr = n.price === -1 ? "免费" : (n.price > 0 ? `${n.currency || "$"}${n.price} / ${n.billing_cycle || 0}d` : "—");
+        const expDate = formatDate(n.expired_at);
+        const dLeft = daysUntil(n.expired_at);
+        const expStr = expDate ? (expDate.startsWith("209") ? "长期" : `${expDate}${dLeft !== null ? ` (${dLeft}d)` : ""}`) : "—";
+        const gb = n.traffic_limit ? Math.round((n.traffic_limit / GB) * 100) / 100 : 0;
+        const trafficStr = gb > 0 ? `${gb} GB · ${n.traffic_limit_type || "sum"}` : "不限";
+        const checked = selectedUuids.has(n.uuid) ? "checked" : "";
+        return `
+          <tr>
+            <td><input type="checkbox" class="row-check" data-uuid="${n.uuid}" ${checked} /></td>
+            <td>
+              <div class="node-name">
+                <span>${escapeHtml(n.name || "未命名")}</span>
+                ${n.hidden ? '<span class="badge-hidden">隐藏</span>' : ""}
+              </div>
+              <div class="node-sub">${escapeHtml(n.public_remark || n.ipv4 || n.uuid.slice(0, 8))}</div>
+            </td>
+            <td><span class="tag">${escapeHtml(n.group || "未分组")}</span></td>
+            <td>${tags.map((t) => `<span class="tag accent">${escapeHtml(t)}</span>`).join("") || '<span style="color:var(--zen-fg-subtle)">—</span>'}</td>
+            <td class="mono" style="font-size:12.5px">
+              <div>${escapeHtml(priceStr)} ${n.auto_renewal ? "↻" : ""}</div>
+              <div class="node-sub">${escapeHtml(expStr)}</div>
+            </td>
+            <td class="mono" style="font-size:12.5px">${escapeHtml(trafficStr)}</td>
+            <td style="text-align:right;white-space:nowrap">
+              <button class="sm" data-edit="${n.uuid}">编辑</button>
+              <button class="sm" data-clone="${n.uuid}">克隆</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      $("nodeBody").querySelectorAll(".row-check").forEach((cb) => {
+        cb.onchange = () => {
+          if (cb.checked) selectedUuids.add(cb.dataset.uuid);
+          else selectedUuids.delete(cb.dataset.uuid);
+          updateBatchBar();
+        };
+      });
+      $("nodeBody").querySelectorAll("[data-edit]").forEach((btn) => {
+        btn.onclick = () => openEditor(nodes.find((x) => x.uuid === btn.dataset.edit), false);
+      });
+      $("nodeBody").querySelectorAll("[data-clone]").forEach((btn) => {
+        btn.onclick = () => openEditor(nodes.find((x) => x.uuid === btn.dataset.clone), true);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function updateBatchBar() {
+      $("selectedCount").textContent = selectedUuids.size;
+      $("batchBar").classList.toggle("show", selectedUuids.size > 0);
+    }
+
+    function renderChips() {
+      $("groupChips").innerHTML = getAllGroups().map((g) => `<span class="chip" data-set-group="${escapeHtml(g)}">${escapeHtml(g)}</span>`).join("");
+      $("groupChips").querySelectorAll("[data-set-group]").forEach((c) => {
+        c.onclick = () => { $("fGroup").value = c.dataset.setGroup; };
+      });
+
+      const allTags = new Set(PRESET_TAGS);
+      nodes.forEach((n) => (n.tags || "").split(";").map((t) => t.trim()).filter(Boolean).forEach((t) => allTags.add(t)));
+      $("tagChips").innerHTML = Array.from(allTags).slice(0, 14).map((t) => `<span class="chip" data-toggle-tag="${escapeHtml(t)}">${escapeHtml(t)}</span>`).join("");
+      $("tagChips").querySelectorAll("[data-toggle-tag]").forEach((c) => {
+        c.onclick = () => {
+          const tag = c.dataset.toggleTag;
+          const cur = $("fTags").value.split(";").map((x) => x.trim()).filter(Boolean);
+          const idx = cur.indexOf(tag);
+          if (idx >= 0) cur.splice(idx, 1); else cur.push(tag);
+          $("fTags").value = cur.join(";");
+        };
+      });
+    }
+
+    function openEditor(node, isClone) {
+      renderChips();
+      editingUuid = (!node || isClone) ? null : node.uuid;
+      $("drawerTitle").textContent = !node ? "新建节点（三合一）" : (isClone ? `克隆节点：${node.name}` : `编辑节点：${node.name}`);
+      $("btnDeleteNode").style.display = editingUuid ? "inline-flex" : "none";
+
+      $("fName").value = !node ? "" : (isClone ? `${node.name} Copy` : (node.name || ""));
+      $("fGroup").value = node ? (node.group || "") : "";
+      $("fTags").value = node ? (node.tags || "") : "";
+      $("fPublicRemark").value = node ? (node.public_remark || "") : "";
+      $("fRemark").value = node ? (node.remark || "") : "";
+      $("fWeight").value = node ? (node.weight || 0) : 0;
+      $("fHidden").checked = node ? !!node.hidden : false;
+
+      $("fPrice").value = node ? (node.price ?? 0) : 0;
+      $("fCurrency").value = node ? (node.currency || "$") : "$";
+      $("fCycle").value = node ? (node.billing_cycle || 365) : 365;
+      $("fExpiredAt").value = node ? formatDate(node.expired_at) : "";
+      $("fAutoRenewal").checked = node ? !!node.auto_renewal : false;
+
+      const gb = node && node.traffic_limit ? Math.round((node.traffic_limit / GB) * 100) / 100 : 0;
+      $("fTrafficGB").value = gb;
+      $("fTrafficType").value = (node && node.traffic_limit_type) || "sum";
+
+      $("drawerOverlay").classList.add("open");
+      $("fName").focus();
+    }
+
+    function closeDrawer() { $("drawerOverlay").classList.remove("open"); }
+
+    async function saveNode() {
+      const btn = $("btnSaveNode");
+      btn.disabled = true;
+      try {
+        const name = $("fName").value.trim();
+        if (!name) { toast("请填写节点名称"); return; }
+
+        let targetUuid = editingUuid;
+        let createdToken = null;
+        if (!targetUuid) {
+          const created = await rpc("admin:addClient", { name });
+          targetUuid = created.uuid;
+          createdToken = created.token;
+        }
+
+        const expVal = $("fExpiredAt").value;
+        const payload = {
+          uuid: targetUuid,
+          name,
+          group: $("fGroup").value.trim(),
+          tags: $("fTags").value.trim(),
+          public_remark: $("fPublicRemark").value.trim(),
+          remark: $("fRemark").value.trim(),
+          weight: Number($("fWeight").value) || 0,
+          hidden: $("fHidden").checked,
+          price: Number($("fPrice").value) || 0,
+          currency: $("fCurrency").value.trim() || "$",
+          billing_cycle: Number($("fCycle").value) || 0,
+          auto_renewal: $("fAutoRenewal").checked,
+          expired_at: expVal ? new Date(expVal + "T00:00:00Z").toISOString() : null,
+          traffic_limit: Math.round((Number($("fTrafficGB").value) || 0) * GB),
+          traffic_limit_type: $("fTrafficType").value || "sum"
+        };
+
+        await rpc("admin:editClient", payload);
+        closeDrawer();
+        await loadNodes();
+
+        if (createdToken) {
+          $("tUuid").textContent = targetUuid;
+          $("tToken").textContent = createdToken;
+          $("tokenModal").classList.add("open");
+          toast("节点创建并配置完成");
+        } else {
+          toast("保存成功");
+        }
+      } catch (err) {
+        toast("保存失败：" + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteNode() {
+      if (!editingUuid || !confirm("确定要删除这个节点吗？此操作不可恢复。")) return;
+      try {
+        await rpc("admin:removeClient", { uuid: editingUuid });
+        closeDrawer();
+        toast("已删除节点");
+        await loadNodes();
+      } catch (err) {
+        toast("删除失败：" + err.message);
+      }
+    }
+
+    // Quick chip bindings
+    document.querySelectorAll("[data-price]").forEach((c) => c.onclick = () => $("fPrice").value = c.dataset.price);
+    document.querySelectorAll("[data-currency]").forEach((c) => c.onclick = () => $("fCurrency").value = c.dataset.currency);
+    document.querySelectorAll("[data-cycle]").forEach((c) => c.onclick = () => $("fCycle").value = c.dataset.cycle);
+    document.querySelectorAll("[data-gb]").forEach((c) => c.onclick = () => $("fTrafficGB").value = c.dataset.gb);
+    document.querySelectorAll("[data-exp]").forEach((c) => c.onclick = () => {
+      const v = c.dataset.exp;
+      if (v === "clear") { $("fExpiredAt").value = ""; return; }
+      if (v === "long") { $("fExpiredAt").value = "2099-12-31"; return; }
+      const d = new Date();
+      d.setDate(d.getDate() + Number(v));
+      $("fExpiredAt").value = d.toISOString().slice(0, 10);
+    });
+
+    // Events
+    $("btnRefresh").onclick = loadNodes;
+    $("btnNew").onclick = () => openEditor(null, false);
+    $("btnCloseDrawer").onclick = closeDrawer;
+    $("btnCancelDrawer").onclick = closeDrawer;
+    $("btnSaveNode").onclick = saveNode;
+    $("btnDeleteNode").onclick = deleteNode;
+    $("searchInput").oninput = renderTable;
+
+    document.querySelectorAll("[data-filter]").forEach((el) => {
+      el.onclick = () => {
+        quickFilter = el.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach((x) => x.classList.toggle("active", x === el));
+        renderTable();
+      };
+    });
+
+    $("checkAll").onchange = (e) => {
+      const list = filteredNodes();
+      if (e.target.checked) list.forEach((n) => selectedUuids.add(n.uuid));
+      else list.forEach((n) => selectedUuids.delete(n.uuid));
+      updateBatchBar();
+      renderTable();
+    };
+    $("btnClearSel").onclick = () => { selectedUuids.clear(); $("checkAll").checked = false; updateBatchBar(); renderTable(); };
+
+    // Batch modal
+    $("btnBatchEdit").onclick = () => $("batchModal").classList.add("open");
+    $("btnCloseBatch").onclick = () => $("batchModal").classList.remove("open");
+    $("btnApplyBatch").onclick = async () => {
+      const group = $("bGroup").value.trim();
+      const addTag = $("bAddTag").value.trim();
+      const autoRen = $("bAutoRenewal").value;
+      const hidden = $("bHidden").value;
+      const tType = $("bTrafficType").value;
+
+      const targets = Array.from(selectedUuids);
+      let ok = 0;
+      for (const uuid of targets) {
+        const node = nodes.find((n) => n.uuid === uuid);
+        if (!node) continue;
+        const patch = { uuid };
+        if (group) patch.group = group;
+        if (addTag) {
+          const cur = (node.tags || "").split(";").map((x) => x.trim()).filter(Boolean);
+          addTag.split(";").map((x) => x.trim()).filter(Boolean).forEach((t) => { if (!cur.includes(t)) cur.push(t); });
+          patch.tags = cur.join(";");
+        }
+        if (autoRen !== "") patch.auto_renewal = autoRen === "true";
+        if (hidden !== "") patch.hidden = hidden === "true";
+        if (tType) patch.traffic_limit_type = tType;
+        try { await rpc("admin:editClient", patch); ok++; } catch (_) {}
+      }
+      $("batchModal").classList.remove("open");
+      toast(`批量更新完成：${ok} / ${targets.length}`);
+      selectedUuids.clear();
+      $("checkAll").checked = false;
+      updateBatchBar();
+      await loadNodes();
+    };
+
+    // Token modal
+    $("btnCloseToken").onclick = () => $("tokenModal").classList.remove("open");
+    $("btnCopyToken").onclick = async () => {
+      await navigator.clipboard.writeText($("tToken").textContent);
+      toast("已复制 Token");
+    };
+
+    loadNodes();
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "name": {
+    "zh_CN": "Zen 后台风格与节点工作台",
+    "en": "Zen Admin Theme & Node Studio"
+  },
+  "short": "zen-admin",
+  "description": {
+    "zh_CN": "为 Komari 后台注入 Komari-Zen-Verge 暖色极简视觉风格，并提供三合一节点快速录入、模板克隆与批量管理工作台。",
+    "en": "Brings the Komari-Zen-Verge warm minimalist aesthetic to the Komari admin panel, with an all-in-one node studio for fast onboarding, template cloning, and batch editing."
+  },
+  "author": "Bryant-Xue",
+  "version": "1.0.0",
+  "url": "https://github.com/Bryant-Xue/komari-zen-admin",
+  "komari": ">=1.4.0",
+  "entry": "script.js",
+  "permissions": {
+    "allowHTMLInject": true
+  },
+  "configuration": {
+    "type": "managed",
+    "name": {
+      "zh_CN": "Zen 后台设置",
+      "en": "Zen Admin Settings"
+    },
+    "data": [
+      {
+        "name": {
+          "zh_CN": "视觉风格",
+          "en": "Appearance"
+        },
+        "type": "title"
+      },
+      {
+        "key": "enableAdminSkin",
+        "type": "switch",
+        "name": {
+          "zh_CN": "启用后台 Zen Verge 皮肤",
+          "en": "Enable Zen Verge Admin Skin"
+        },
+        "default": true,
+        "help": {
+          "zh_CN": "仅在 /admin 路径下生效，将原生后台配色统一为 Komari-Zen-Verge 的暖米白/暗色极简风格，不影响公开前台。",
+          "en": "Applies Komari-Zen-Verge warm minimalist light/dark tokens only under /admin routes without affecting the public frontend."
+        }
+      }
+    ]
+  },
+  "pages": [
+    {
+      "file": "pages/index.html",
+      "title": {
+        "zh_CN": "Zen 节点工作台",
+        "en": "Zen Node Studio"
+      },
+      "icon": "SlidersHorizontal",
+      "type": "iframe",
+      "visibility": "admin"
+    }
+  ]
+}
